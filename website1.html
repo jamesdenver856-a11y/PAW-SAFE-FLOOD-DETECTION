@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Flood Lock System</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+}
+
+.container{
+  background:white;
+  color:black;
+  padding:40px;
+  border-radius:20px;
+  width:350px;
+  text-align:center;
+  box-shadow:0 20px 40px rgba(0,0,0,0.2);
+}
+
+h1{
+  margin-bottom:10px;
+}
+
+.status{
+  font-size:24px;
+  font-weight:bold;
+  margin:20px 0;
+  padding:15px;
+  border-radius:10px;
+}
+
+.locked{ background:#ff5252; color:white; }
+.unlocked{ background:#4caf50; color:white; }
+
+button{
+  width:100%;
+  padding:15px;
+  margin:10px 0;
+  border:none;
+  border-radius:10px;
+  font-size:18px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{ transform:scale(1.05); }
+
+.small{ background:#4caf50; color:white; }
+.medium{ background:#ffc107; }
+.large{ background:#f44336; color:white; }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Flood Lock System</h1>
+
+  <div id="statusBox" class="status locked">
+    Checking status...
+  </div>
+
+  <h3>Select Dog Size</h3>
+
+  <button class="small" onclick="sendCommand('small')">
+    Small Dog
+  </button>
+
+  <button class="medium" onclick="sendCommand('medium')">
+    Medium Dog
+  </button>
+
+  <button class="large" onclick="sendCommand('large')">
+    Large Dog
+  </button>
+</div>
+
+<script>
+
+// CHANGE THIS TO YOUR ESP32 IP
+let espIP = "http://192.168.1.100";
+
+// send command
+function sendCommand(size){
+  fetch(espIP + "/" + size)
+  .then(() => alert(size + " selected"))
+  .catch(() => alert("ESP32 not connected"));
+}
+
+// check lock status
+function checkStatus(){
+  fetch(espIP + "/status")
+  .then(res => res.text())
+  .then(data => {
+
+    let box = document.getElementById("statusBox");
+
+    if(data.includes("UNLOCKED")){
+      box.innerText = "UNLOCKED";
+      box.className = "status unlocked";
+    }
+    else{
+      box.innerText = "LOCKED";
+      box.className = "status locked";
+    }
+  })
+  .catch(() => {
+    document.getElementById("statusBox").innerText="ESP32 Offline";
+  });
+}
+
+// auto update every 2 seconds
+setInterval(checkStatus,2000);
+checkStatus();
+
+</script>
+
+</body>
+</html>
